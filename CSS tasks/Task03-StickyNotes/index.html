@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sticky Notes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="header">
+    <h1>My Sticky Notes</h1>
+  </div>
+
+  <div class="board" id="board">
+    <div class="note" style="top: 60px; left: 80px;">Buy groceries</div>
+    <div class="note" style="top: 120px; left: 240px;">Meeting @ 4</div>
+    <div class="note" style="top: 280px; left: 80px;">Fix Bug</div>
+  </div>
+
+  <button class="add-btn" onclick="addNote()">Note+</button>
+
+  <script>
+    // Make notes draggable
+    document.querySelectorAll('.note').forEach(makeNoteDraggable);
+
+    function addNote() {
+      const note = document.createElement('div');
+      note.className = 'note';
+      note.contentEditable = true;
+      note.style.top = (80 + Math.random() * 200) + 'px';
+      note.style.left = (80 + Math.random() * 300) + 'px';
+      note.textContent = 'New note...';
+      document.getElementById('board').appendChild(note);
+      makeNoteDraggable(note);
+      note.focus();
+    }
+
+    function makeNoteDraggable(note) {
+      let startX, startY, startLeft, startTop;
+
+      note.addEventListener('mousedown', function (e) {
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = parseInt(note.style.left) || 0;
+        startTop = parseInt(note.style.top) || 0;
+
+        function onMouseMove(e) {
+          note.style.left = (startLeft + e.clientX - startX) + 'px';
+          note.style.top  = (startTop  + e.clientY - startY) + 'px';
+        }
+
+        function onMouseUp() {
+          document.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseup', onMouseUp);
+        }
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+      });
+    }
+  </script>
+
+</body>
+</html>

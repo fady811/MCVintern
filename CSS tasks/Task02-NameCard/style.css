@@ -1,0 +1,57 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #6b5b4e;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/*
+  الكارت: rounded rectangle بـ border كامل من كل الجوانب.
+  الكورنرز كلها rounded — بما فيها السفلية.
+*/
+.card {
+  position: relative;
+  padding: 34px 56px;
+  border: 2px solid #d4c5b8;
+  border-radius: 12px;
+}
+
+/*
+  الفتحة (gap) في الخط السفلي ناحية اليمين.
+
+  الفكرة: بنحط شريط صغير بلون خلفية الصفحة نفسه فوق الـ border
+  السفلي، فبيبان كإن الخط مقطوع.
+
+    - bottom: -2px  ← بالظبط مكان الـ border السفلي (سُمكه 2px)
+    - right: 34px   ← بعد الكورنر اليمين بمسافة، فيفضل ذيل قصير بعد الفتحة
+    - width: 26px   ← عرض الفتحة
+    - height: 2px   ← نفس سُمك الـ border عشان يغطيه بالظبط
+*/
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  right: 34px;
+  width: 26px;
+  height: 2px;
+  background-color: #6b5b4e;
+}
+
+.name {
+  display: block;
+  color: #ffffff;
+  font-size: 54px;
+  font-weight: bold;
+  letter-spacing: 8px;
+  /* نشيل المسافة الزيادة اللي بيسيبها الـ letter-spacing بعد آخر حرف */
+  text-indent: 8px;
+  line-height: 1;
+}

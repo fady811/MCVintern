@@ -1,0 +1,14 @@
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\bin\Debug\net8.0\CSharpTasks.exe
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\bin\Debug\net8.0\CSharpTasks.deps.json
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\bin\Debug\net8.0\CSharpTasks.runtimeconfig.json
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\bin\Debug\net8.0\CSharpTasks.dll
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\bin\Debug\net8.0\CSharpTasks.pdb
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\CSharpTasks.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\CSharpTasks.AssemblyInfoInputs.cache
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\CSharpTasks.AssemblyInfo.cs
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\CSharpTasks.csproj.CoreCompileInputs.cache
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\CSharpTasks.dll
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\refint\CSharpTasks.dll
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\CSharpTasks.pdb
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\CSharpTasks.genruntimeconfig.cache
+C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\c# tasks\CSharpTasks\obj\Debug\net8.0\ref\CSharpTasks.dll

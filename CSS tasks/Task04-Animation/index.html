@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body {
+    background: #2c2c2c;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .stage {
+    width: 500px;
+    height: 300px;
+    border: 2px solid #aaa;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .emoji {
+    position: absolute;
+    font-size: 40px;
+    bottom: 20px;
+  }
+
+  @keyframes taxiDrive {
+    0%   { transform: translateX(0); }      
+    30%  { transform: translateX(-380px); } 
+    50%  { transform: translateX(-380px); } 
+    80%  { transform: translateX(0); }        
+    100% { transform: translateX(0); }      
+  }
+
+  @keyframes personRide {
+    0%   { opacity: 1; transform: translateX(0); }   
+    30%  { opacity: 1; transform: translateX(0); } 
+    50%  { opacity: 0; transform: translateX(0); }
+    80%  { opacity: 0; transform: translateX(380px); } 
+    81%  { opacity: 1; transform: translateX(380px); } 
+    100% { opacity: 1; transform: translateX(380px); }
+  }
+
+  .taxi {
+    right: 20px;
+    animation: taxiDrive 5s ease-in-out infinite;
+  }
+
+  .person {
+    left: 20px;
+    animation: personRide 5s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="emoji taxi">🚕</div>
+    <div class="emoji person">🧍</div>
+  </div>
+</body>
+</html>

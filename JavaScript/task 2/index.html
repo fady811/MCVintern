@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>task 2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            font-family: Arial, sans-serif;
+        }
+
+        .launch-btn {
+            position: relative;
+            padding: 20px 28px;
+            border: none;
+            border-radius: 18px;
+            background: #facc15;
+            color: #111827;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            overflow: visible;
+        }
+
+        .rocket {
+            position: absolute;
+            top: -42px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            pointer-events: none;
+            transition: transform 10s ease, opacity 1s ease;
+            z-index: 2;
+        }
+
+        .launch-btn.fly .rocket {
+            transform: translate(-50%, -140vh);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <button class="launch-btn" id="launchBtn">
+        <span class="rocket">🚀</span>
+        <span>Launch</span>
+    </button>
+
+    <script>
+        const button = document.getElementById('launchBtn');
+
+        button.addEventListener('click', () => {
+            button.classList.remove('fly');
+            void button.offsetWidth;
+            button.classList.add('fly');
+
+            setTimeout(() => {
+                button.classList.remove('fly');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

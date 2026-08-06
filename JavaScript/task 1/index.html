@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 1</title>
+</head>
+<body>
+    <p>Welcome to the task page.</p>
+    <button> click me </button>
+    <p></p>
+</body>
+    
+<script>
+    const button = document.querySelector('button');
+    const paragraph = document.querySelector('p:nth-of-type(2)');
+
+    let sentences = [
+        "The quick brown fox jumps over the lazy dog.",
+        "Pack my box with five dozen liquor jugs.",
+        "How vexingly quick daft zebras jump!",
+        "Bright vixens jump; dozy fowl quack.",
+        "Sphinx of black quartz, judge my vow."
+    ];
+
+    button.addEventListener('click', () => {
+        const randomIndex = Math.floor(Math.random() * sentences.length);
+        paragraph.textContent = sentences[randomIndex];
+    });
+</script>
+
+</html>

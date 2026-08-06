@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown Timer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px;
+            background: #f7f7f7;
+        }
+        input, button {
+            padding: 10px;
+            font-size: 1rem;
+            margin: 8px 0;
+        }
+        #countdown {
+            font-size: 2rem;
+            margin-top: 20px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Enter a number to start the countdown</h1>
+    <input id="numberInput" type="number" placeholder="Enter a number" min="0" />
+    <br>
+    <button id="startButton">Start Countdown</button>
+    <div id="countdown"></div>
+
+    <script>
+        const input = document.getElementById('numberInput');
+        const button = document.getElementById('startButton');
+        const display = document.getElementById('countdown');
+        let intervalId = null;
+
+        function startCountdown() {
+            const value = Number(input.value);
+            if (isNaN(value) || value < 0) {
+                display.textContent = 'Please enter a valid number greater than or equal to zero.';
+                return;
+            }
+
+            clearInterval(intervalId);
+            let current = Math.floor(value);
+            display.textContent = current;
+
+            intervalId = setInterval(() => {
+                current -= 1;
+                if (current < 0) {
+                    clearInterval(intervalId);
+                    display.textContent = 'Countdown finished!';
+                    return;
+                }
+                display.textContent = current;
+            }, 1000);
+        }
+
+        button.addEventListener('click', startCountdown);
+    </script>
+</body>
+</html>

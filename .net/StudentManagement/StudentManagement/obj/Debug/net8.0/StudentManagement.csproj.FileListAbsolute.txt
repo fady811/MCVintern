@@ -27,7 +27,6 @@ C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\.net\StudentManagement\Studen
 C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\.net\StudentManagement\StudentManagement\obj\Debug\net8.0\staticwebassets.build.json.cache
 C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\.net\StudentManagement\StudentManagement\obj\Debug\net8.0\staticwebassets.development.json
 C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\.net\StudentManagement\StudentManagement\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\.net\StudentManagement\StudentManagement\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\.net\StudentManagement\StudentManagement\obj\Debug\net8.0\StudentM.FBDC7194.Up2Date
 C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\.net\StudentManagement\StudentManagement\obj\Debug\net8.0\StudentManagement.dll
 C:\Users\fadyb\OneDrive\Desktop\projects\MCVintern\.net\StudentManagement\StudentManagement\obj\Debug\net8.0\refint\StudentManagement.dll

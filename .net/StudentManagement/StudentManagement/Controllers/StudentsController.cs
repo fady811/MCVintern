@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Generic;
+using StudentManagement.Dtos;
+using StudentManagement.Services;
 
 namespace StudentManagement.Controllers
 {
@@ -7,110 +8,77 @@ namespace StudentManagement.Controllers
     [Route("api/[controller]")]
     public class StudentsController : ControllerBase
     {
+        private readonly IStudentService _studentService;
+
+        public StudentsController(IStudentService studentService)
+        {
+            _studentService = studentService;
+        }
+
         // GET: api/students/welcome
         [HttpGet("welcome")]
         public IActionResult GetWelcome()
-        {
-            return Ok("Welcome to Student Management API");
-        }
+            => Ok("Welcome to Student Management API");
 
-
-        // In-memory list of students
-        private static readonly List<Student> _students = new()
-        {
-            new Student(1, "Alice Johnson", 20, "Computer Science"),
-            new Student(2, "Bob Smith", 22, "Mathematics"),
-            new Student(3, "Carol Lee", 19, "Physics")
-        };
-
-        // Get All Students
+        // GET: api/students
         [HttpGet]
-        public ActionResult<IEnumerable<Student>> GetAll()
-        {
-            return Ok(_students);
-        }
+        public IActionResult GetAll()
+            => Ok(_studentService.GetAll());
 
-
-        // Get Student By Id
+        // GET: api/students/{id}
         [HttpGet("{id}")]
-        public ActionResult<Student> GetById(int id)
+        public IActionResult GetById(int id)
         {
-            var student = _students.Find(s => s.Id == id);
-            if (student == null)
-            {
-                return NotFound();
-            }
-            return Ok(student);
+            var student = _studentService.GetById(id);
+            return student is null ? NotFound() : Ok(student);
         }
 
-
-        //search students by name
+        // GET: api/students/search?name=...
         [HttpGet("search")]
-        public ActionResult<IEnumerable<Student>> SearchByName(string name)
+        public IActionResult SearchByName(string name)
         {
-            var students = _students.FindAll(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
-            if (students.Count == 0)
-            {
-                return NotFound();
-            }
-            return Ok(students);
+            var results = _studentService.SearchByName(name).ToList();
+            return results.Count == 0 ? NotFound("No students found with that name.") : Ok(results);
         }
 
-        
-        //Filter Students By Age 
-        [HttpGet("filter_by_age")]
-        public ActionResult<IEnumerable<Student>> FilterByAge(int minAge, int maxAge)
-        {
-            var students = _students.FindAll(s => s.Age >= minAge && s.Age <= maxAge);
-            if (students.Count == 0)
-            {
-                return NotFound();
-            }
-            return Ok(students);
-        }
+        // GET: api/students/age-range
+        [HttpGet("age-range")]
+        public IActionResult GetBetweenAges18And22()
+            => Ok(_studentService.GetBetweenAges18And22());
 
-        // add a new student
+        // POST: api/students
         [HttpPost]
-        public ActionResult<Student> AddStudent(CreateStudentRequest request)
+        public IActionResult AddStudent(CreateStudentDto dto)
         {
-            int newId = _students.Count > 0 ? _students.Max(s => s.Id) + 1 : 1;
-            var student = new Student(newId, request.Name, request.Age, request.DepartmentName);
-            _students.Add(student);
-            return CreatedAtAction(nameof(GetById), new { id = student.Id }, student);
+            var result = _studentService.Add(dto);
+            if (result is null)
+                return BadRequest($"Department with Id {dto.DepartmentId} does not exist.");
+
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
-        // Edit Student In Memory
+        // PUT: api/students/{id}
         [HttpPut("{id}")]
-        public ActionResult<Student> UpdateStudent(int id, CreateStudentRequest request)
+        public IActionResult UpdateStudent(int id, UpdateStudentDto dto)
         {
-            var student = _students.Find(s => s.Id == id);
-            if (student == null)
-            {
-                return NotFound();
-            }
-            var updatedStudent = student with { Name = request.Name, Age = request.Age, DepartmentName = request.DepartmentName };
-            _students[_students.IndexOf(student)] = updatedStudent;
-            return Ok(updatedStudent);
+            // Check student exists first
+            var existing = _studentService.GetById(id);
+            if (existing is null)
+                return NotFound($"Student with Id {id} not found.");
+
+            var result = _studentService.Update(id, dto);
+            if (result is null)
+                return BadRequest($"Department with Id {dto.DepartmentId} does not exist.");
+
+            return Ok(result);
         }
 
-        // Delete Student In Memory
+        // DELETE: api/students/{id}
         [HttpDelete("{id}")]
         public IActionResult DeleteStudent(int id)
         {
-            var student = _students.Find(s => s.Id == id);
-            if (student == null)
-            {
-                return NotFound();
-            }
-            _students.Remove(student);
-            return NoContent();
+            bool deleted = _studentService.Delete(id);
+            return deleted ? NoContent() : NotFound();
         }
-
-
-
     }
-
-    public sealed record Student(int Id, string Name, int Age, string DepartmentName);
-
-    public sealed record CreateStudentRequest(string Name, int Age, string DepartmentName);
 }

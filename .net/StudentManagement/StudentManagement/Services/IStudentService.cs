@@ -6,10 +6,10 @@ namespace StudentManagement.Services
     {
         IEnumerable<StudentDetailsDto> GetAll();
         StudentDetailsDto? GetById(int id);
-        StudentDetailsDto? Add(CreateStudentDto dto);        // null = department not found
-        StudentDetailsDto? Update(int id, UpdateStudentDto dto); // null = not found / bad dept
-        bool Delete(int id);
-        IEnumerable<StudentDetailsDto> SearchByName(string name);
+        (StudentDetailsDto? result, string? error) Add(CreateStudentDto dto);
+        (StudentDetailsDto? result, string? error) Update(int id, UpdateStudentDto dto);
+        (bool success, string? error) Delete(int id);
+        IEnumerable<StudentDetailsDto> SearchByText(string text);
         IEnumerable<StudentDetailsDto> GetBetweenAges18And22();
     }
 }

@@ -6,8 +6,8 @@ namespace StudentManagement.Services
     {
         IEnumerable<Department> GetAll();
         Department? GetById(int id);
-        Department Add(Department department);
-        Department? Update(int id, Department department);
-        bool Delete(int id);
+        (Department? result, string? error) Add(Department department);
+        (Department? result, string? error) Update(int id, Department department);
+        (bool success, string? error) Delete(int id);
     }
 }

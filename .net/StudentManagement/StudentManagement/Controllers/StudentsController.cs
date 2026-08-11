@@ -15,11 +15,6 @@ namespace StudentManagement.Controllers
             _studentService = studentService;
         }
 
-        // GET: api/students/welcome
-        [HttpGet("welcome")]
-        public IActionResult GetWelcome()
-            => Ok("Welcome to Student Management API");
-
         // GET: api/students
         [HttpGet]
         public IActionResult GetAll()
@@ -30,55 +25,52 @@ namespace StudentManagement.Controllers
         public IActionResult GetById(int id)
         {
             var student = _studentService.GetById(id);
-            return student is null ? NotFound() : Ok(student);
+            return student is null ? NotFound($"Student with Id {id} not found.") : Ok(student);
         }
 
-        // GET: api/students/search?name=...
+        // GET: api/students/search?text=...
         [HttpGet("search")]
-        public IActionResult SearchByName(string name)
+        public IActionResult Search([FromQuery] string text)
         {
-            var results = _studentService.SearchByName(name).ToList();
-            return results.Count == 0 ? NotFound("No students found with that name.") : Ok(results);
+            if (string.IsNullOrWhiteSpace(text))
+                return BadRequest("Search text is required.");
+            var results = _studentService.SearchByText(text).ToList();
+            return results.Count == 0
+                ? NotFound("No students found matching the search text.")
+                : Ok(results);
         }
 
-        // GET: api/students/age-range
-        [HttpGet("age-range")]
-        public IActionResult GetBetweenAges18And22()
+        // GET: api/students/filter-by-age  (18–22, sorted by age)
+        [HttpGet("filter-by-age")]
+        public IActionResult FilterByAge()
             => Ok(_studentService.GetBetweenAges18And22());
 
         // POST: api/students
         [HttpPost]
-        public IActionResult AddStudent(CreateStudentDto dto)
+        public IActionResult Add(CreateStudentDto dto)
         {
-            var result = _studentService.Add(dto);
-            if (result is null)
-                return BadRequest($"Department with Id {dto.DepartmentId} does not exist.");
-
-            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+            var (result, error) = _studentService.Add(dto);
+            if (error is not null) return BadRequest(error);
+            return CreatedAtAction(nameof(GetById), new { id = result!.Id }, result);
         }
 
         // PUT: api/students/{id}
         [HttpPut("{id}")]
-        public IActionResult UpdateStudent(int id, UpdateStudentDto dto)
+        public IActionResult Update(int id, UpdateStudentDto dto)
         {
-            // Check student exists first
-            var existing = _studentService.GetById(id);
-            if (existing is null)
-                return NotFound($"Student with Id {id} not found.");
-
-            var result = _studentService.Update(id, dto);
-            if (result is null)
-                return BadRequest($"Department with Id {dto.DepartmentId} does not exist.");
-
+            var (result, error) = _studentService.Update(id, dto);
+            if (result is null && error!.Contains("not found")) return NotFound(error);
+            if (error is not null) return BadRequest(error);
             return Ok(result);
         }
 
         // DELETE: api/students/{id}
         [HttpDelete("{id}")]
-        public IActionResult DeleteStudent(int id)
+        public IActionResult Delete(int id)
         {
-            bool deleted = _studentService.Delete(id);
-            return deleted ? NoContent() : NotFound();
+            var (success, error) = _studentService.Delete(id);
+            if (!success) return NotFound(error);
+            return NoContent();
         }
     }
 }

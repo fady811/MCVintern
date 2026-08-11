@@ -5,34 +5,58 @@ namespace StudentManagement.Services
 {
     public class DepartmentService : IDepartmentService
     {
+        private readonly ApplicationDbContext _db;
+
+        public DepartmentService(ApplicationDbContext db)
+        {
+            _db = db;
+        }
+
         public IEnumerable<Department> GetAll()
-            => DataStore.Departments;
+            => _db.Departments.ToList();
 
         public Department? GetById(int id)
-            => DataStore.Departments.FirstOrDefault(d => d.Id == id);
+            => _db.Departments.Find(id);
 
-        public Department Add(Department department)
+        public (Department? result, string? error) Add(Department department)
         {
-            int newId = DataStore.Departments.Count > 0 ? DataStore.Departments.Max(d => d.Id) + 1 : 1;
-            department.Id = newId;
-            DataStore.Departments.Add(department);
-            return department;
+            // Validate
+            if (string.IsNullOrWhiteSpace(department.Name))
+                return (null, "Department name is required.");
+            if (_db.Departments.Any(d => d.Name == department.Name))
+                return (null, $"A department named '{department.Name}' already exists.");
+
+            _db.Departments.Add(department);
+            _db.SaveChanges();
+            return (department, null);
         }
 
-        public Department? Update(int id, Department updated)
+        public (Department? result, string? error) Update(int id, Department updated)
         {
-            var dept = DataStore.Departments.FirstOrDefault(d => d.Id == id);
-            if (dept is null) return null;
+            var dept = _db.Departments.Find(id);
+            if (dept is null)
+                return (null, $"Department with Id {id} not found.");
+
+            // Validate
+            if (string.IsNullOrWhiteSpace(updated.Name))
+                return (null, "Department name is required.");
+            if (_db.Departments.Any(d => d.Name == updated.Name && d.Id != id))
+                return (null, $"A department named '{updated.Name}' already exists.");
+
             dept.Name = updated.Name;
-            return dept;
+            _db.SaveChanges();
+            return (dept, null);
         }
 
-        public bool Delete(int id)
+        public (bool success, string? error) Delete(int id)
         {
-            var dept = DataStore.Departments.FirstOrDefault(d => d.Id == id);
-            if (dept is null) return false;
-            DataStore.Departments.Remove(dept);
-            return true;
+            var dept = _db.Departments.Find(id);
+            if (dept is null)
+                return (false, $"Department with Id {id} not found.");
+
+            _db.Departments.Remove(dept);
+            _db.SaveChanges();
+            return (true, null);
         }
     }
 }

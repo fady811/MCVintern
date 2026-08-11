@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using StudentManagement.Data;
 using StudentManagement.Dtos;
 using StudentManagement.Models;
@@ -6,75 +7,114 @@ namespace StudentManagement.Services
 {
     public class StudentService : IStudentService
     {
-        // Maps a Student to StudentDetailsDto by resolving the department name
-        private StudentDetailsDto ToDetails(Student s)
+        private readonly ApplicationDbContext _db;
+
+        public StudentService(ApplicationDbContext db)
         {
-            var dept = DataStore.Departments.FirstOrDefault(d => d.Id == s.DepartmentId);
-            return new StudentDetailsDto
-            {
-                Id             = s.Id,
-                Name           = s.Name,
-                Age            = s.Age,
-                DepartmentName = dept?.Name ?? "Unknown"
-            };
+            _db = db;
         }
+
+        // Project Student + Department join to StudentDetailsDto
+        private IQueryable<StudentDetailsDto> ProjectToDto()
+            => _db.Students
+                  .Include(s => s.Department)
+                  .Select(s => new StudentDetailsDto
+                  {
+                      Id             = s.Id,
+                      Name           = s.Name,
+                      Age            = s.Age,
+                      DepartmentName = s.Department != null ? s.Department.Name : "Unknown"
+                  });
 
         public IEnumerable<StudentDetailsDto> GetAll()
-            => DataStore.Students.Select(ToDetails);
+            => ProjectToDto().ToList();
 
         public StudentDetailsDto? GetById(int id)
-        {
-            var student = DataStore.Students.FirstOrDefault(s => s.Id == id);
-            return student is null ? null : ToDetails(student);
-        }
+            => ProjectToDto().FirstOrDefault(s => s.Id == id);
 
-        public StudentDetailsDto? Add(CreateStudentDto dto)
+        public (StudentDetailsDto? result, string? error) Add(CreateStudentDto dto)
         {
-            if (!DataStore.Departments.Any(d => d.Id == dto.DepartmentId))
-                return null; // caller should return BadRequest
+            // Validate
+            if (string.IsNullOrWhiteSpace(dto.Name))
+                return (null, "Name is required.");
+            if (dto.Age < 18 || dto.Age > 60)
+                return (null, "Age must be between 18 and 60.");
+            if (!_db.Departments.Any(d => d.Id == dto.DepartmentId))
+                return (null, $"Department with Id {dto.DepartmentId} does not exist.");
 
-            int newId = DataStore.Students.Count > 0 ? DataStore.Students.Max(s => s.Id) + 1 : 1;
             var student = new Student
             {
-                Id           = newId,
                 Name         = dto.Name,
                 Age          = dto.Age,
                 DepartmentId = dto.DepartmentId
             };
-            DataStore.Students.Add(student);
-            return ToDetails(student);
+            _db.Students.Add(student);
+            _db.SaveChanges();
+
+            return (GetById(student.Id), null);
         }
 
-        public StudentDetailsDto? Update(int id, UpdateStudentDto dto)
+        public (StudentDetailsDto? result, string? error) Update(int id, UpdateStudentDto dto)
         {
-            var student = DataStore.Students.FirstOrDefault(s => s.Id == id);
-            if (student is null) return null;
+            var student = _db.Students.Find(id);
+            if (student is null)
+                return (null, $"Student with Id {id} not found.");
 
-            if (!DataStore.Departments.Any(d => d.Id == dto.DepartmentId))
-                return null; // caller must distinguish not-found vs bad-dept via a different mechanism
+            // Validate
+            if (string.IsNullOrWhiteSpace(dto.Name))
+                return (null, "Name is required.");
+            if (dto.Age < 18 || dto.Age > 60)
+                return (null, "Age must be between 18 and 60.");
+            if (!_db.Departments.Any(d => d.Id == dto.DepartmentId))
+                return (null, $"Department with Id {dto.DepartmentId} does not exist.");
 
             student.Name         = dto.Name;
             student.Age          = dto.Age;
             student.DepartmentId = dto.DepartmentId;
-            return ToDetails(student);
+            _db.SaveChanges();
+
+            return (GetById(student.Id), null);
         }
 
-        public bool Delete(int id)
+        public (bool success, string? error) Delete(int id)
         {
-            var student = DataStore.Students.FirstOrDefault(s => s.Id == id);
-            if (student is null) return false;
-            DataStore.Students.Remove(student);
-            return true;
+            var student = _db.Students.Find(id);
+            if (student is null)
+                return (false, $"Student with Id {id} not found.");
+
+            _db.Students.Remove(student);
+            _db.SaveChanges();
+            return (true, null);
         }
 
-        public IEnumerable<StudentDetailsDto> SearchByName(string name)
-            => DataStore.Students
-                        .Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
-                        .Select(ToDetails);
+        // Search by student name OR department name (Task 10)
+        public IEnumerable<StudentDetailsDto> SearchByText(string text)
+            => _db.Students
+                  .Include(s => s.Department)
+                  .Where(s => s.Name.Contains(text) ||
+                              (s.Department != null && s.Department.Name.Contains(text)))
+                  .Select(s => new StudentDetailsDto
+                  {
+                      Id             = s.Id,
+                      Name           = s.Name,
+                      Age            = s.Age,
+                      DepartmentName = s.Department != null ? s.Department.Name : "Unknown"
+                  })
+                  .ToList();
 
+        // Filter ages 18-22, sorted by age (Task 11)
         public IEnumerable<StudentDetailsDto> GetBetweenAges18And22()
-            => DataStore.Students
-                        .Where(s => s.Age >= 18 && s.Age <= 22)
-                        .Select(ToDetails);
+            => _db.Students
+                  .Include(s => s.Department)
+                  .Where(s => s.Age >= 18 && s.Age <= 22)
+                  .OrderBy(s => s.Age)
+                  .Select(s => new StudentDetailsDto
+                  {
+                      Id             = s.Id,
+                      Name           = s.Name,
+                      Age            = s.Age,
+                      DepartmentName = s.Department != null ? s.Department.Name : "Unknown"
+                  })
+                  .ToList();
     }
 }
